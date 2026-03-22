@@ -53,9 +53,8 @@ func run(cmd *cobra.Command, args []string) error {
 
 	buf, err := execbuf.RunBuffered(e, cmd.OutOrStdout(), cmd.ErrOrStderr())
 	if err != nil {
-		var execErr *exec.ExitError
-		if errors.As(err, &execErr) {
-			if printErr := printBuf(cmd, buf, execErr.ExitCode(), verbose); printErr != nil {
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
+			if printErr := printBuf(cmd, buf, exitErr.ExitCode(), verbose); printErr != nil {
 				err = errors.Join(err, printErr)
 			}
 		}
@@ -74,7 +73,7 @@ func printBuf(cmd *cobra.Command, buf *execbuf.Buffer, exitCode int, verbose boo
 		return buf.Print(nil)
 	}
 
-	var errs []error
+	errs := make([]error, 0, 2)
 	_, _ = fmt.Fprintln(cmd.OutOrStdout(), "STDOUT:")
 	errs = append(errs, buf.Print(cmd.OutOrStdout()))
 	_, _ = fmt.Fprintln(cmd.OutOrStdout(), "\nSTDERR:")

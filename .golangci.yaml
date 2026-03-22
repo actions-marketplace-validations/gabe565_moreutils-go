@@ -61,6 +61,7 @@ linters:
     - loggercheck
     - makezero
     - mirror
+    - modernize
     - musttag
     - nakedret
     - nestif
@@ -137,6 +138,11 @@ linters:
       excludes:
         - G204
         - G306
+
+        # Taint analysis linters are currently too eager
+        - G703
+        - G702
+        - G705
     govet:
       enable-all: true
       disable:
@@ -165,9 +171,6 @@ linters:
       - legacy
       - std-error-handling
     rules:
-      - linters:
-          - revive
-        text: var-naming
       - path: _test\.go
         linters:
           - dupl
