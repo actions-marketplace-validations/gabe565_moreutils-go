@@ -143,7 +143,7 @@ func run(cmd *cobra.Command, args []string) error {
 		return errors.Join(errs...)
 	}
 
-	if len(ifaces) == 0 {
+	if len(args) == 0 {
 		v, err := net.Interfaces()
 		if err != nil {
 			return err
@@ -158,8 +158,10 @@ func run(cmd *cobra.Command, args []string) error {
 		})
 	}
 
+	multiple := len(args) != 1
+
 	for _, iface := range ifaces {
-		s, err := format.Sprint(iface)
+		s, err := format.Sprint(iface, multiple)
 		if err != nil {
 			if errors.Is(err, ErrUnknownFormatter) {
 				cmd.SilenceUsage = false
@@ -169,7 +171,7 @@ func run(cmd *cobra.Command, args []string) error {
 		}
 
 		if s != "" {
-			if len(args) != 1 {
+			if multiple {
 				s = iface.Name + " " + s
 			}
 			_, _ = io.WriteString(cmd.OutOrStdout(), s+"\n")
